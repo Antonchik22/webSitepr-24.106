@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гранд Отель - Бронирование</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Общие стили */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Шапка */
+        header {
+            background-color: #1a3c6e;
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            color: #f0b90b;
+            margin-right: 10px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 25px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        nav ul li a:hover, nav ul li a.active {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        /* Основной контент */
+        .page-header {
+            background: linear-gradient(rgba(26, 60, 110, 0.8), rgba(26, 60, 110, 0.9)), url('https://images.unsplash.com/photo-1564501049418-3c27787d01e8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .page-header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .page-header p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            color: #1a3c6e;
+            font-size: 2.5rem;
+        }
+        
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #e0e6ed;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .tab:hover {
+            color: #1a3c6e;
+        }
+        
+        .tab.active {
+            color: #1a3c6e;
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: #f0b90b;
+        }
+        
+        /* Контейнер вкладок */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Форма бронирования */
+        .booking-form {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 60px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1a3c6e;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #1a3c6e;
+            outline: none;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: #f0b90b;
+            color: #1a3c6e;
+            padding: 14px 32px;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background-color: #e0a800;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-block {
+            width: 100%;
+        }
+        
+        /* Таблица бронирований */
+        .bookings-table-container {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 80px;
+        }
+        
+        .table-header {
+            background-color: #1a3c6e;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .table-header h2 {
+            font-size: 1.8rem;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background-color: #f0f4f8;
+        }
+        
+        th {
+            padding: 18px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #1a3c6e;
+            border-bottom: 2px solid #e0e6ed;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-confirmed {
+            background-color: #e7f7ef;
+            color: #0f9d58;
+        }
+        
+        .status-pending {
+            background-color: #fff8e1;
+            color: #ff8f00;
+        }
+        
+        .status-cancelled {
+            background-color: #ffebee;
+            color: #d50000;
+        }
+        
+        .status-completed {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+        
+        /* Карточки постояльцев */
+        .guests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+        
+        .guest-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .guest-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .guest-header {
+            background-color: #1a3c6e;
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .guest-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+            border: 3px solid #f0b90b;
+        }
+        
+        .guest-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+        
+        .guest-info p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .guest-details {
+            padding: 20px;
+        }
+        
+        .guest-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .guest-detail:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        /* Футер */
+        footer {
+            background-color: #1a3c6e;
+            color: white;
+            padding: 50px 0 20px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+        
+        .footer-section p, .footer-section a {
+            color: #d0d0d0;
+            margin-bottom: 10px;
+            display: block;
+            text-decoration: none;
+        }
+        
+        .footer-section a:hover {
+            color: white;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #d0d0d0;
+            font-size: 0.9rem;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+            }
+            
+            nav ul {
+                margin-top: 20px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 5px 10px;
+            }
+            
+            .page-header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                width: 100%;
+                text-align: left;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .table-actions {
+                margin-top: 15px;
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .guests-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fas fa-hotel"></i>
+                <span>Гранд Отель</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="nomer.html">Номера</a></li>
+                    <li><a href="sotrudniki.html">Сотрудники</a></li>
+                    <li><a href="bronirovanie.html" class="active">Бронирование</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Заголовок страницы -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Бронирование и постояльцы</h1>
+            <p>Управление бронированиями, информация о текущих постояльцах и истории заездов в нашем отеле.</p>
+        </div>
+    </section>
+
+    <!-- Вкладки -->
+    <section class="container">
+        <div class="tabs">
+            <button class="tab active" data-tab="bookings">Бронирования</button>
+            <button class="tab" data-tab="guests">Постояльцы</button>
+            <button class="tab" data-tab="new-booking">Новое бронирование</button>
+        </div>
+        
+        <!-- Вкладка "Бронирования" -->
+        <div id="bookings" class="tab-content active">
+            <h2 class="section-title">Текущие бронирования</h2>
+            
+            <div class="bookings-table-container">
+                <div class="table-header">
+                    <h2>Список бронирований</h2>
+                    <div class="table-actions">
+                        <button class="btn" id="filter-confirmed">Подтвержденные</button>
+                        <button class="btn" id="filter-all">Все</button>
+                        <button class="btn" id="add-booking">+ Добавить</button>
+                    </div>
+                </div>
+                
+                <table id="bookings-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Гость</th>
+                            <th>Номер</th>
+                            <th>Даты</th>
+                            <th>Стоимость</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-tbody">
+                        <!-- Данные загружаются через JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Вкладка "Постояльцы" -->
+        <div id="guests" class="tab-content">
+            <h2 class="section-title">Текущие постояльцы</h2>
+            
+            <div class="guests-grid" id="guests-container">
+                <!-- Карточки постояльцев загружаются через JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Вкладка "Новое бронирование" -->
+        <div id="new-booking" class="tab-content">
+            <h2 class="section-title">Новое бронирование</h2>
+            
+            <form class="booking-form" id="new-booking-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="guest-name">ФИО гостя *</label>
+                        <input type="text" id="guest-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="guest-phone">Телефон *</label>
+                        <input type="tel" id="guest-phone" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="guest-email">Email</label>
+                        <input type="email" id="guest-email">
+                    </div>
+                    <div class="form-group">
+                        <label for="guest-passport">Паспортные данные</label>
+                        <input type="text" id="guest-passport" placeholder="Серия и номер">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="room-type">Тип номера *</label>
+                        <select id="room-type" required>
+                            <option value="">Выберите тип номера</option>
+                            <option value="standard">Стандарт (от 4 500 руб/ночь)</option>
+                            <option value="comfort">Комфорт (от 6 800 руб/ночь)</option>
+                            <option value="suite">Люкс (от 12 500 руб/ночь)</option>
+                            <option value="president">Президентский (от 25 000 руб/ночь)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="room-number">Номер комнаты</label>
+                        <input type="text" id="room-number" placeholder="Будет назначен автоматически">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="check-in">Дата заезда *</label>
+                        <input type="date" id="check-in" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="check-out">Дата выезда *</label>
+                        <input type="date" id="check-out" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="guests-count">Количество гостей *</label>
+                        <select id="guests-count" required>
+                            <option value="1">1</option>
+                            <option value="2" selected>2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="special-requests">Особые пожелания</label>
+                    <textarea id="special-requests" rows="4" placeholder="Дополнительная кровать, диетическое питание, трансфер и т.д."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-block">Создать бронирование</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Гранд Отель</h3>
+                    <p>Роскошный пятизвездочный отель в центре города с безупречным сервисом и всеми современными удобствами для вашего комфортного отдыха.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Навигация</h3>
+                    <a href="index.html">Главная</a>
+                    <a href="nomer.html">Номера</a>
+                    <a href="sotrudniki.html">Сотрудники</a>
+                    <a href="bronirovanie.html">Бронирование</a>
+                </div>
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <p><i class="fas fa-phone-alt"></i> +7 (495) 123-45-67</p>
+                    <p><i class="fas fa-envelope"></i> info@grandhotel.ru</p>
+                    <p><i class="fas fa-map-marker-alt"></i> г. Москва, ул. Тверская, д. 10</p>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Гранд Отель. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Данные бронирований
+        const bookings = [
+            {
+                id: 1001,
+                guestName: "Сидоров Алексей Иванович",
+                guestPhone: "+7 (916) 123-45-67",
+                roomType: "Люкс",
+                roomNumber: "501",
+                checkIn: "2023-10-15",
+                checkOut: "2023-10-20",
+                nights: 5,
+                guestsCount: 2,
+                totalPrice: 62500,
+                status: "confirmed",
+                specialRequests: "Просим подготовить номер к 12:00, так как приезжаем утренним рейсом."
+            },
+            {
+                id: 1002,
+                guestName: "Ковалева Мария Петровна",
+                guestPhone: "+7 (925) 234-56-78",
+                roomType: "Комфорт",
+                roomNumber: "312",
+                checkIn: "2023-10-18",
+                checkOut: "2023-10-25",
+                nights: 7,
+                guestsCount: 3,
+                totalPrice: 59500,
+                status: "confirmed",
+                specialRequests: "Нужна дополнительная кровать для ребенка 8 лет."
+            },
+            {
+                id: 1003,
+                guestName: "Никитин Дмитрий Сергеевич",
+                guestPhone: "+7 (903) 345-67-89",
+                roomType: "Стандарт",
+                roomNumber: "207",
+                checkIn: "2023-10-12",
+                checkOut: "2023-10-14",
+                nights: 2,
+                guestsCount: 1,
+                totalPrice: 9000,
+                status: "completed",
+                specialRequests: ""
+            },
+            {
+                id: 1004,
+                guestName: "Орлова Елена Владимировна",
+                guestPhone: "+7 (916) 456-78-90",
+                roomType: "Президентский",
+                roomNumber: "601",
+                checkIn: "2023-10-22",
+                checkOut: "2023-10-28",
+                nights: 6,
+                guestsCount: 2,
+                totalPrice: 150000,
+                status: "pending",
+                specialRequests: "Просим шампанское и фрукты в номер к заезду."
+            },
+            {
+                id: 1005,
+                guestName: "Громов Павел Андреевич",
+                guestPhone: "+7 (926) 567-89-01",
+                roomType: "Комфорт",
+                roomNumber: "315",
+                checkIn: "2023-10-10",
+                checkOut: "2023-10-11",
+                nights: 1,
+                guestsCount: 2,
+                totalPrice: 6800,
+                status: "cancelled",
+                specialRequests: ""
+            }
+        ];
+        
+        // Данные текущих постояльцев
+        const currentGuests = [
+            {
+                id: 1,
+                name: "Сидоров Алексей Иванович",
+                phone: "+7 (916) 123-45-67",
+                email: "a.sidorov@example.com",
+                passport: "4510 123456",
+                room: "501 (Люкс)",
+                checkIn: "2023-10-15",
+                checkOut: "2023-10-20",
+                nights: 5,
+                specialRequests: "Просим подготовить номер к 12:00",
+                avatar: "https://randomuser.me/api/portraits/men/32.jpg"
+            },
+            {
+                id: 2,
+                name: "Ковалева Мария Петровна",
+                phone: "+7 (925) 234-56-78",
+                email: "m.kovaleva@example.com",
+                passport: "4511 654321",
+                room: "312 (Комфорт)",
+                checkIn: "2023-10-18",
+                checkOut: "2023-10-25",
+                nights: 7,
+                specialRequests: "Дополнительная кровать для ребенка",
+                avatar: "https://randomuser.me/api/portraits/women/44.jpg"
+            },
+            {
+                id: 3,
+                name: "Васильев Игорь Николаевич",
+                phone: "+7 (903) 987-65-43",
+                email: "i.vasiliev@example.com",
+                passport: "4512 789012",
+                room: "209 (Стандарт)",
+                checkIn: "2023-10-19",
+                checkOut: "2023-10-21",
+                nights: 2,
+                specialRequests: "",
+                avatar: "https://randomuser.me/api/portraits/men/67.jpg"
+            }
+        ];
+        
+        // Функция отрисовки бронирований
+        function renderBookings(bookingList = bookings) {
+            const tbody = document.getElementById('bookings-tbody');
+            tbody.innerHTML = '';
+            
+            if (bookingList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 30px; color: #666;">
+                            Бронирования не найдены
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            bookingList.forEach(booking => {
+                // Определяем статус
+                let statusText, statusClass;
+                switch(booking.status) {
+                    case 'confirmed':
+                        statusText = 'Подтверждено';
+                        statusClass = 'status-confirmed';
+                        break;
+                    case 'pending':
+                        statusText = 'Ожидание';
+                        statusClass = 'status-pending';
+                        break;
+                    case 'cancelled':
+                        statusText = 'Отменено';
+                        statusClass = 'status-cancelled';
+                        break;
+                    case 'completed':
+                        statusText = 'Завершено';
+                        statusClass = 'status-completed';
+                        break;
+                }
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${booking.id}</td>
+                    <td>${booking.guestName}</td>
+                    <td>${booking.roomNumber} (${booking.roomType})</td>
+                    <td>${booking.checkIn} - ${booking.checkOut}<br><small>${booking.nights} ночей</small></td>
+                    <td>${booking.totalPrice.toLocaleString()} руб</td>
+                    <td><span class="status ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="btn btn-small" onclick="viewBooking(${booking.id})">Подробнее</button>
+                        <button class="btn btn-small" onclick="editBooking(${booking.id})" style="background-color: #1a3c6e; color: white; margin-left: 5px;">Изменить</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+        
+        // Функция отрисовки постояльцев
+        function renderGuests() {
+            const container = document.getElementById('guests-container');
+            container.innerHTML = '';
+            
+            currentGuests.forEach(guest => {
+                const guestCard = document.createElement('div');
+                guestCard.className = 'guest-card';
+                guestCard.innerHTML = `
+                    <div class="guest-header">
+                        <img src="${guest.avatar}" alt="${guest.name}" class="guest-avatar">
+                        <div class="guest-info">
+                            <h3>${guest.name}</h3>
+                            <p>Гость #${guest.id}</p>
+                        </div>
+                    </div>
+                    <div class="guest-details">
+                        <div class="guest-detail">
+                            <span class="detail-label">Телефон:</span>
+                            <span>${guest.phone}</span>
+                        </div>
+                        <div class="guest-detail">
+                            <span class="detail-label">Паспорт:</span>
+                            <span>${guest.passport}</span>
+                        </div>
+                        <div class="guest-detail">
+                            <span class="detail-label">Номер:</span>
+                            <span>${guest.room}</span>
+                        </div>
+                        <div class="guest-detail">
+                            <span class="detail-label">Даты:</span>
+                            <span>${guest.checkIn} - ${guest.checkOut}</span>
+                        </div>
+                        <div class="guest-detail">
+                            <span class="detail-label">Ночей:</span>
+                            <span>${guest.nights}</span>
+                        </div>
+                        ${guest.specialRequests ? `
+                        <div class="guest-detail">
+                            <span class="detail-label">Пожелания:</span>
+                            <span>${guest.specialRequests}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                container.appendChild(guestCard);
+            });
+        }
+        
+        // Функции для фильтрации бронирований
+        function filterBookings(status) {
+            if (status === 'all') {
+                renderBookings(bookings);
+            } else {
+                const filtered = bookings.filter(booking => booking.status === status);
+                renderBookings(filtered);
+            }
+        }
+        
+        // Функции для кнопок
+        function viewBooking(id) {
+            const booking = bookings.find(b => b.id === id);
+            alert(`Просмотр бронирования #${booking.id}\nГость: ${booking.guestName}\nНомер: ${booking.roomNumber} (${booking.roomType})\nДаты: ${booking.checkIn} - ${booking.checkOut}\nСтоимость: ${booking.totalPrice.toLocaleString()} руб\nСтатус: ${booking.status}`);
+        }
+        
+        function editBooking(id) {
+            const booking = bookings.find(b => b.id === id);
+            alert(`Редактирование бронирования #${booking.id}\n(В реальном приложении здесь будет форма редактирования)`);
+        }
+        
+        // Функция переключения вкладок
+        function switchTab(tabId) {
+            // Скрываем все вкладки
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Убираем активный класс со всех кнопок вкладок
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Показываем выбранную вкладку
+            document.getElementById(tabId).classList.add('active');
+            
+            // Добавляем активный класс выбранной кнопке
+            document.querySelector(`.tab[data-tab="${tabId}"]`).classList.add('active');
+            
+            // Если переключились на вкладку "Постояльцы", обновляем её
+            if (tabId === 'guests') {
+                renderGuests();
+            }
+        }
+        
+        // Обработка формы нового бронирования
+        document.getElementById('new-booking-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Получаем данные из формы
+            const guestName = document.getElementById('guest-name').value;
+            const guestPhone = document.getElementById('guest-phone').value;
+            const roomType = document.getElementById('room-type').value;
+            const checkIn = document.getElementById('check-in').value;
+            const checkOut = document.getElementById('check-out').value;
+            const guestsCount = document.getElementById('guests-count').value;
+            
+            // Генерируем новый ID
+            const newId = bookings.length > 0 ? Math.max(...bookings.map(b => b.id)) + 1 : 1006;
+            
+            // Определяем цену в зависимости от типа номера
+            let pricePerNight;
+            switch(roomType) {
+                case 'standard': pricePerNight = 4500; break;
+                case 'comfort': pricePerNight = 6800; break;
+                case 'suite': pricePerNight = 12500; break;
+                case 'president': pricePerNight = 25000; break;
+                default: pricePerNight = 4500;
+            }
+            
+            // Рассчитываем количество ночей
+            const checkInDate = new Date(checkIn);
+            const checkOutDate = new Date(checkOut);
+            const nights = Math.ceil((checkOutDate - checkInDate) / (1000 * 60 * 60 * 24));
+            
+            // Создаем новое бронирование
+            const newBooking = {
+                id: newId,
+                guestName: guestName,
+                guestPhone: guestPhone,
+                roomType: roomType.charAt(0).toUpperCase() + roomType.slice(1),
+                roomNumber: "Новый",
+                checkIn: checkIn,
+                checkOut: checkOut,
+                nights: nights,
+                guestsCount: parseInt(guestsCount),
+                totalPrice: pricePerNight * nights,
+                status: "pending",
+                specialRequests: document.getElementById('special-requests').value
+            };
+            
+            // Добавляем в массив (в реальном приложении здесь будет отправка на сервер)
+            bookings.push(newBooking);
+            
+            // Очищаем форму
+            document.getElementById('new-booking-form').reset();
+            
+            // Показываем сообщение об успехе
+            alert(`Бронирование #${newId} успешно создано! Гость: ${guestName}, Номер: ${roomType}, Даты: ${checkIn} - ${checkOut}`);
+            
+            // Переключаемся на вкладку бронирований
+            switchTab('bookings');
+            
+            // Обновляем таблицу
+            renderBookings();
+        });
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Подсветка активной ссылки в меню
+            const currentPage = window.location.pathname.split('/').pop();
+            const navLinks = document.querySelectorAll('nav a');
+            
+            navLinks.forEach(link => {
+                const linkPage = link.getAttribute('href');
+                if (currentPage === linkPage) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+            
+            // Отрисовка бронирований
+            renderBookings();
+            
+            // Назначение обработчиков вкладок
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // Назначение обработчиков фильтров
+            document.getElementById('filter-all').addEventListener('click', function() {
+                filterBookings('all');
+            });
+            
+            document.getElementById('filter-confirmed').addEventListener('click', function() {
+                filterBookings('confirmed');
+            });
+            
+            document.getElementById('add-booking').addEventListener('click', function() {
+                switchTab('new-booking');
+            });
+            
+            // Устанавливаем минимальную дату заезда на сегодня
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('check-in').min = today;
+            
+            // Обновляем минимальную дату выезда при изменении даты заезда
+            document.getElementById('check-in').addEventListener('change', function() {
+                document.getElementById('check-out').min = this.value;
+            });
+            
+            // Анимация при скролле
+            const observerOptions = {
+                threshold: 0.1
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = "1";
+                        entry.target.style.transform = "translateY(0)";
+                    }
+                });
+            }, observerOptions);
+            
+            // Наблюдаем за элементами для анимации
+            document.querySelectorAll('.page-header h1, .page-header p, .section-title').forEach(el => {
+                el.style.opacity = "0";
+                el.style.transform = "translateY(20px)";
+                el.style.transition = "opacity 0.5s ease, transform 0.5s ease";
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>

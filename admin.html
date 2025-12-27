@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гранд Отель - Управление номерами</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Шапка */
+        header {
+            background-color: #1a3c6e;
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            color: #f0b90b;
+            margin-right: 10px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            align-items: center;
+        }
+        
+        nav ul li {
+            margin-left: 25px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        nav ul li a:hover, nav ul li a.active {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        .admin-badge {
+            background-color: #f0b90b;
+            color: #1a3c6e;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: #f0b90b;
+            color: #1a3c6e;
+            padding: 8px 16px;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background-color: #e0a800;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        /* Контент */
+        .admin-header {
+            background: linear-gradient(rgba(26, 60, 110, 0.9), rgba(26, 60, 110, 0.95));
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .admin-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .admin-header p {
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            margin-bottom: 20px;
+            color: #1a3c6e;
+            font-size: 1.8rem;
+        }
+        
+        /* Сообщения */
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            z-index: 1002;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .message-success {
+            background-color: #4caf50;
+        }
+        
+        .message-error {
+            background-color: #f44336;
+        }
+        
+        .message-info {
+            background-color: #2196f3;
+        }
+        
+        /* Форма добавления номера */
+        .add-room-form {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1a3c6e;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        /* Список номеров */
+        .rooms-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .room-card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .room-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .room-image {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+        }
+        
+        .room-content {
+            padding: 20px;
+        }
+        
+        .room-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .room-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1a3c6e;
+        }
+        
+        .room-number {
+            background-color: #1a3c6e;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .room-price {
+            color: #f0b90b;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .room-details {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .room-details i {
+            margin-right: 5px;
+        }
+        
+        .room-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .room-amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .amenity-tag {
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+        
+        .room-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .status-available {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-booked {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .room-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: #1a3c6e;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        /* Футер */
+        footer {
+            background-color: #1a3c6e;
+            color: white;
+            padding: 30px 0 15px;
+            margin-top: 50px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .footer-section p, .footer-section a {
+            color: #d0d0d0;
+            margin-bottom: 10px;
+            display: block;
+            text-decoration: none;
+        }
+        
+        .footer-section a:hover {
+            color: white;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #d0d0d0;
+            font-size: 0.9rem;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+            }
+            
+            nav ul {
+                margin-top: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 5px 10px;
+            }
+            
+            .admin-header h1 {
+                font-size: 2rem;
+            }
+            
+            .rooms-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fas fa-hotel"></i>
+                <span>Гранд Отель</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="nomer.html">Номера</a></li>
+                    <li><a href="admin.html" class="active">Управление номерами</a></li>
+                    <li><span class="admin-badge">Администратор</span></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Заголовок -->
+    <section class="admin-header">
+        <div class="container">
+            <h1>Управление номерами отеля</h1>
+            <p>Добавляйте, редактируйте и удаляйте номера отеля</p>
+        </div>
+    </section>
+
+    <!-- Форма добавления нового номера -->
+    <section class="container">
+        <div class="add-room-form">
+            <h2 class="section-title">Добавить новый номер</h2>
+            <form id="roomForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="roomNumber">Номер комнаты *</label>
+                        <input type="text" id="roomNumber" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomTitle">Название номера *</label>
+                        <input type="text" id="roomTitle" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomType">Тип номера *</label>
+                        <select id="roomType" class="form-control" required>
+                            <option value="standard">Стандартный</option>
+                            <option value="comfort">Комфорт</option>
+                            <option value="suite">Люкс</option>
+                            <option value="family">Семейный</option>
+                            <option value="apartment">Апартаменты</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="roomPrice">Цена за ночь (₽) *</label>
+                        <input type="number" id="roomPrice" class="form-control" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomArea">Площадь (м²) *</label>
+                        <input type="number" id="roomArea" class="form-control" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomBeds">Количество кроватей *</label>
+                        <input type="number" id="roomBeds" class="form-control" min="1" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="maxGuests">Макс. гостей *</label>
+                        <input type="number" id="maxGuests" class="form-control" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomStatus">Статус *</label>
+                        <select id="roomStatus" class="form-control" required>
+                            <option value="available">Доступен</option>
+                            <option value="booked">Забронирован</option>
+                            <option value="maintenance">На обслуживании</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomImage">Ссылка на изображение</label>
+                        <input type="text" id="roomImage" class="form-control" placeholder="https://...">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="roomAmenities">Удобства (через запятую)</label>
+                    <input type="text" id="roomAmenities" class="form-control" placeholder="Wi-Fi, Кондиционер, Телевизор, Мини-бар">
+                </div>
+                
+                <div class="form-group">
+                    <label for="roomDescription">Описание номера *</label>
+                    <textarea id="roomDescription" class="form-control" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-success" onclick="saveRoom()">
+                        <i class="fas fa-save"></i> Сохранить номер
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                        <i class="fas fa-times"></i> Очистить форму
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Список номеров -->
+    <section class="container">
+        <h2 class="section-title">Список номеров</h2>
+        <div class="rooms-list" id="roomsContainer">
+            <!-- Номера будут загружены здесь -->
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="btn" onclick="loadRooms()">
+                <i class="fas fa-sync-alt"></i> Обновить список
+            </button>
+            <button class="btn btn-success" onclick="addTestRooms()" style="margin-left: 10px;">
+                <i class="fas fa-plus"></i> Добавить тестовые номера
+            </button>
+        </div>
+    </section>
+
+    <!-- Модальное окно для подтверждения удаления -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Подтверждение удаления</h3>
+                <button class="close-modal" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <p>Вы уверены, что хотите удалить этот номер? Это действие нельзя отменить.</p>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-danger" id="confirmDeleteBtn">Да, удалить</button>
+                <button class="btn btn-secondary" onclick="closeDeleteModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Гранд Отель</h3>
+                    <p>Роскошный пятизвездочный отель в центре города с безупречным сервисом и всеми современными удобствами для вашего комфортного отдыха.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Навигация</h3>
+                    <a href="index.html">Главная</a>
+                    <a href="nomer.html">Номера</a>
+                    <a href="admin.html">Управление номерами</a>
+                </div>
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <p><i class="fas fa-phone-alt"></i> +7 (495) 123-45-67</p>
+                    <p><i class="fas fa-envelope"></i> info@grandhotel.ru</p>
+                    <p><i class="fas fa-map-marker-alt"></i> г. Москва, ул. Тверская, д. 10</p>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Гранд Отель. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Инициализация Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyDb3tDcbExrHo2hOtItg7qThWdHGOcTTaE",
+            authDomain: "hostel-96ba1.firebaseapp.com",
+            projectId: "hostel-96ba1",
+            storageBucket: "hostel-96ba1.firebasestorage.app",
+            messagingSenderId: "549821544834",
+            appId: "1:549821544834:web:6fb18de5baa0b89667779b",
+            databaseURL: "https://hostel-96ba1-default-rtdb.firebaseio.com/"
+        };
+        
+        // Инициализируем Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        
+        // Переменные
+        let rooms = {};
+        let roomToDelete = null;
+        let roomToEdit = null;
+        
+        // Тестовые номера
+        const testRoomsData = [
+            {
+                number: "101",
+                title: "Стандартный номер",
+                type: "standard",
+                price: 4500,
+                area: 25,
+                beds: 1,
+                maxGuests: 2,
+                status: "available",
+                image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80",
+                amenities: ["Кондиционер", "Wi-Fi", "Телевизор", "Сейф"],
+                description: "Уютный стандартный номер с видом на город",
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+            },
+            {
+                number: "102",
+                title: "Стандартный улучшенный",
+                type: "standard",
+                price: 5200,
+                area: 28,
+                beds: 2,
+                maxGuests: 2,
+                status: "available",
+                image: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1074&q=80",
+                amenities: ["Кондиционер", "Wi-Fi", "Телевизор", "Мини-бар"],
+                description: "Просторный стандартный номер с двумя односпальными кроватями",
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+            },
+            {
+                number: "201",
+                title: "Комфорт номер",
+                type: "comfort",
+                price: 6800,
+                area: 35,
+                beds: 1,
+                maxGuests: 2,
+                status: "booked",
+                image: "https://images.unsplash.com/photo-1590490360182-c33d57733427?ixlib=rb-4.0.3&auto=format&fit=crop&w=1174&q=80",
+                amenities: ["Кондиционер", "Wi-Fi", "Телевизор", "Мини-бар", "Кофемашина"],
+                description: "Комфортабельный номер с панорамным окном",
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+            }
+        ];
+        
+        // Загрузить номера из базы данных
+        function loadRooms() {
+            showMessage('info', 'Загрузка номеров...');
+            
+            database.ref('rooms').once('value')
+                .then((snapshot) => {
+                    rooms = snapshot.val() || {};
+                    displayRooms();
+                    showMessage('success', `Загружено номеров: ${Object.keys(rooms).length}`);
+                })
+                .catch((error) => {
+                    console.error('Ошибка при загрузке номеров:', error);
+                    showMessage('error', 'Ошибка при загрузке номеров');
+                });
+        }
+        
+        // Отобразить номера на странице
+        function displayRooms() {
+            const roomsContainer = document.getElementById('roomsContainer');
+            
+            if (!rooms || Object.keys(rooms).length === 0) {
+                roomsContainer.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background-color: white; border-radius: 10px;">
+                        <i class="fas fa-bed" style="font-size: 3rem; color: #ddd; margin-bottom: 20px;"></i>
+                        <h3 style="color: #666; margin-bottom: 10px;">Номера не найдены</h3>
+                        <p style="color: #999;">Добавьте первый номер с помощью формы выше</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            Object.keys(rooms).forEach(key => {
+                const room = rooms[key];
+                html += `
+                    <div class="room-card" id="room-${key}">
+                        ${room.image ? `<img src="${room.image}" alt="${room.title}" class="room-image">` : ''}
+                        <div class="room-content">
+                            <div class="room-header">
+                                <h3 class="room-title">${room.title}</h3>
+                                <span class="room-number">№ ${room.number}</span>
+                            </div>
+                            
+                            <div class="room-price">${formatPrice(room.price)} ₽/ночь</div>
+                            
+                            <div class="room-details">
+                                <span><i class="fas fa-ruler-combined"></i> ${room.area} м²</span>
+                                <span><i class="fas fa-bed"></i> ${room.beds} кровать</span>
+                                <span><i class="fas fa-user-friends"></i> до ${room.maxGuests} чел.</span>
+                            </div>
+                            
+                            <div class="room-status ${getStatusClass(room.status)}">
+                                ${getStatusText(room.status)}
+                            </div>
+                            
+                            ${room.description ? `<p class="room-description">${room.description}</p>` : ''}
+                            
+                            ${room.amenities && room.amenities.length > 0 ? `
+                                <div class="room-amenities">
+                                    ${room.amenities.map(amenity => `<span class="amenity-tag">${amenity}</span>`).join('')}
+                                </div>
+                            ` : ''}
+                            
+                            <div class="room-actions">
+                                <button class="btn btn-secondary" onclick="editRoom('${key}')">
+                                    <i class="fas fa-edit"></i> Изменить
+                                </button>
+                                <button class="btn btn-danger" onclick="openDeleteModal('${key}')">
+                                    <i class="fas fa-trash"></i> Удалить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            roomsContainer.innerHTML = html;
+        }
+        
+        // Сохранить номер (добавить или обновить)
+        function saveRoom() {
+            // Получаем данные из формы
+            const roomData = {
+                number: document.getElementById('roomNumber').value.trim(),
+                title: document.getElementById('roomTitle').value.trim(),
+                type: document.getElementById('roomType').value,
+                price: parseInt(document.getElementById('roomPrice').value),
+                area: parseInt(document.getElementById('roomArea').value),
+                beds: parseInt(document.getElementById('roomBeds').value),
+                maxGuests: parseInt(document.getElementById('maxGuests').value),
+                status: document.getElementById('roomStatus').value,
+                image: document.getElementById('roomImage').value.trim(),
+                amenities: document.getElementById('roomAmenities').value
+                    .split(',')
+                    .map(item => item.trim())
+                    .filter(item => item !== ''),
+                description: document.getElementById('roomDescription').value.trim(),
+                updatedAt: Date.now()
+            };
+            
+            // Проверяем обязательные поля
+            if (!roomData.number || !roomData.title || !roomData.price) {
+                showMessage('error', 'Заполните все обязательные поля');
+                return;
+            }
+            
+            // Если редактируем существующий номер
+            if (roomToEdit) {
+                roomData.createdAt = rooms[roomToEdit].createdAt;
+                database.ref('rooms/' + roomToEdit).update(roomData)
+                    .then(() => {
+                        showMessage('success', 'Номер успешно обновлен');
+                        roomToEdit = null;
+                        clearForm();
+                        loadRooms();
+                    })
+                    .catch((error) => {
+                        console.error('Ошибка при обновлении номера:', error);
+                        showMessage('error', 'Ошибка при обновлении номера');
+                    });
+            } else {
+                // Добавляем новый номер
+                roomData.createdAt = Date.now();
+                const newRoomKey = 'room_' + Date.now();
+                
+                database.ref('rooms/' + newRoomKey).set(roomData)
+                    .then(() => {
+                        showMessage('success', 'Номер успешно добавлен');
+                        clearForm();
+                        loadRooms();
+                    })
+                    .catch((error) => {
+                        console.error('Ошибка при добавлении номера:', error);
+                        showMessage('error', 'Ошибка при добавлении номера');
+                    });
+            }
+        }
+        
+        // Редактировать номер
+        function editRoom(roomKey) {
+            const room = rooms[roomKey];
+            if (!room) return;
+            
+            roomToEdit = roomKey;
+            
+            // Заполняем форму данными номера
+            document.getElementById('roomNumber').value = room.number;
+            document.getElementById('roomTitle').value = room.title;
+            document.getElementById('roomType').value = room.type;
+            document.getElementById('roomPrice').value = room.price;
+            document.getElementById('roomArea').value = room.area;
+            document.getElementById('roomBeds').value = room.beds;
+            document.getElementById('maxGuests').value = room.maxGuests;
+            document.getElementById('roomStatus').value = room.status;
+            document.getElementById('roomImage').value = room.image || '';
+            document.getElementById('roomAmenities').value = Array.isArray(room.amenities) ? room.amenities.join(', ') : '';
+            document.getElementById('roomDescription').value = room.description || '';
+            
+            // Прокручиваем к форме
+            document.getElementById('roomNumber').scrollIntoView({ behavior: 'smooth' });
+            
+            showMessage('info', 'Режим редактирования. Измените данные и нажмите "Сохранить номер"');
+        }
+        
+        // Открыть модальное окно подтверждения удаления
+        function openDeleteModal(roomKey) {
+            roomToDelete = roomKey;
+            document.getElementById('deleteModal').style.display = 'flex';
+        }
+        
+        // Закрыть модальное окно
+        function closeDeleteModal() {
+            roomToDelete = null;
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+        
+        // Удалить номер
+        function deleteRoom() {
+            if (!roomToDelete) return;
+            
+            database.ref('rooms/' + roomToDelete).remove()
+                .then(() => {
+                    showMessage('success', 'Номер успешно удален');
+                    closeDeleteModal();
+                    loadRooms();
+                })
+                .catch((error) => {
+                    console.error('Ошибка при удалении номера:', error);
+                    showMessage('error', 'Ошибка при удалении номера');
+                });
+        }
+        
+        // Добавить тестовые номера
+        function addTestRooms() {
+            if (!confirm('Добавить тестовые номера в базу данных?')) {
+                return;
+            }
+            
+            showMessage('info', 'Добавление тестовых номеров...');
+            
+            const promises = testRoomsData.map((room, index) => {
+                const roomKey = 'test_room_' + Date.now() + '_' + index;
+                return database.ref('rooms/' + roomKey).set(room);
+            });
+            
+            Promise.all(promises)
+                .then(() => {
+                    showMessage('success', 'Тестовые номера успешно добавлены!');
+                    loadRooms();
+                })
+                .catch((error) => {
+                    console.error('Ошибка при добавлении номеров:', error);
+                    showMessage('error', 'Ошибка при добавлении номеров');
+                });
+        }
+        
+        // Очистить форму
+        function clearForm() {
+            document.getElementById('roomForm').reset();
+            roomToEdit = null;
+        }
+        
+        // Вспомогательные функции
+        function formatPrice(price) {
+            return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        }
+        
+        function getStatusClass(status) {
+            switch(status) {
+                case 'available': return 'status-available';
+                case 'booked': return 'status-booked';
+                case 'maintenance': return 'status-maintenance';
+                default: return '';
+            }
+        }
+        
+        function getStatusText(status) {
+            switch(status) {
+                case 'available': return 'Доступен';
+                case 'booked': return 'Забронирован';
+                case 'maintenance': return 'На обслуживании';
+                default: return status;
+            }
+        }
+        
+        // Показать сообщение
+        function showMessage(type, text) {
+            // Удаляем предыдущие сообщения
+            const existingMessages = document.querySelectorAll('.message');
+            existingMessages.forEach(msg => msg.remove());
+            
+            // Создаем новое сообщение
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${type}`;
+            messageDiv.textContent = text;
+            
+            document.body.appendChild(messageDiv);
+            
+            // Удаляем сообщение через 3 секунды
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.remove();
+                }
+            }, 3000);
+        }
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Загружаем номера
+            loadRooms();
+            
+            // Назначаем обработчик для кнопки подтверждения удаления
+            document.getElementById('confirmDeleteBtn').addEventListener('click', deleteRoom);
+            
+            // Подсветка активной ссылки в меню
+            const currentPage = window.location.pathname.split('/').pop();
+            const navLinks = document.querySelectorAll('nav a');
+            
+            navLinks.forEach(link => {
+                const linkPage = link.getAttribute('href');
+                if (currentPage === linkPage) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Автоматически входим как администратор (без проверок)
+            console.log('✅ Автоматический вход как администратор выполнен');
+            console.log('Доступ: Полный (управление номерами)');
+            
+            // Автоматическое обновление списка каждые 30 секунд
+            setInterval(loadRooms, 30000);
+        });
+    </script>
+</body>
+</html>

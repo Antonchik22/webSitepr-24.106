@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гранд Отель - Главная</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Шапка */
+        header {
+            background-color: #1a3c6e;
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            color: #f0b90b;
+            margin-right: 10px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            align-items: center;
+        }
+        
+        nav ul li {
+            margin-left: 25px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        nav ul li a:hover, nav ul li a.active {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #f0b90b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1a3c6e;
+        }
+        
+        .admin-badge {
+            background-color: #f0b90b;
+            color: #1a3c6e;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        /* Главный баннер */
+        .hero {
+            background: linear-gradient(rgba(26, 60, 110, 0.8), rgba(26, 60, 110, 0.9)), url('https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 3.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: #f0b90b;
+            color: #1a3c6e;
+            padding: 14px 32px;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background-color: #e0a800;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid #f0b90b;
+            color: #f0b90b;
+        }
+        
+        .btn-outline:hover {
+            background-color: #f0b90b;
+            color: #1a3c6e;
+        }
+        
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1001;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .close-modal:hover {
+            color: #333;
+        }
+        
+        .modal h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #1a3c6e;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1a3c6e;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus {
+            border-color: #1a3c6e;
+            outline: none;
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .form-footer a {
+            color: #1a3c6e;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            color: #e53935;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        /* Секции */
+        section {
+            padding: 80px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            color: #1a3c6e;
+            font-size: 2.5rem;
+        }
+        
+        /* Преимущества */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .feature {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .feature:hover {
+            transform: translateY(-10px);
+        }
+        
+        .feature i {
+            font-size: 2.5rem;
+            color: #1a3c6e;
+            margin-bottom: 20px;
+        }
+        
+        .feature h3 {
+            margin-bottom: 15px;
+            color: #1a3c6e;
+        }
+        
+        /* Сообщения */
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            z-index: 1002;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .message-success {
+            background-color: #4caf50;
+        }
+        
+        .message-error {
+            background-color: #f44336;
+        }
+        
+        .message-info {
+            background-color: #2196f3;
+        }
+        
+        /* Футер */
+        footer {
+            background-color: #1a3c6e;
+            color: white;
+            padding: 50px 0 20px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+        
+        .footer-section p, .footer-section a {
+            color: #d0d0d0;
+            margin-bottom: 10px;
+            display: block;
+            text-decoration: none;
+        }
+        
+        .footer-section a:hover {
+            color: white;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #d0d0d0;
+            font-size: 0.9rem;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+            }
+            
+            nav ul {
+                margin-top: 20px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 5px 10px;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            section {
+                padding: 60px 0;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fas fa-hotel"></i>
+                <span>Гранд Отель</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="active">Главная</a></li>
+                    <li><a href="nomer.html">Номера</a></li>
+                    <li><a href="sotrudniki.html">Сотрудники</a></li>
+                    <li><a href="bronirovanie.html">Бронирование</a></li>
+                    <!-- Ссылка на панель администратора будет добавлена динамически -->
+                    <li id="user-nav">
+                        <!-- Здесь будет динамически добавляться информация о пользователе -->
+                        <button id="login-btn" class="btn btn-outline">Войти</button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Главный баннер -->
+    <section class="hero">
+        <div class="container">
+            <h1>Добро пожаловать в Гранд Отель</h1>
+            <p>Идеальное сочетание роскоши, комфорта и безупречного сервиса в самом сердце города. Насладитесь незабываемым отдыхом с видом на море и всеми современными удобствами.</p>
+            <a href="nomer.html" class="btn">Посмотреть номера</a>
+            <button id="book-now" class="btn" style="margin-left: 15px;">Забронировать сейчас</button>
+        </div>
+    </section>
+
+    <!-- О нас -->
+    <section id="about">
+        <div class="container">
+            <h2 class="section-title">О нашем отеле</h2>
+            <div class="features">
+                <div class="feature">
+                    <i class="fas fa-concierge-bell"></i>
+                    <h3>Высокий уровень сервиса</h3>
+                    <p>Наш персонал готов удовлетворить любые ваши потребности 24 часа в сутки.</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-utensils"></i>
+                    <h3>Ресторан высокой кухни</h3>
+                    <p>Насладитесь изысканными блюдами от нашего шеф-повара в ресторане с панорамным видом.</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-spa"></i>
+                    <h3>Спа-центр и бассейн</h3>
+                    <p>Расслабьтесь в нашем спа-центре с широким выбором процедур и крытым бассейном.</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h3>Идеальное расположение</h3>
+                    <p>Отель расположен в центре города, в шаге от главных достопримечательностей и делового района.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Модальное окно входа -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-login">&times;</span>
+            <h2>Вход в систему</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required>
+                    <div class="error-message" id="login-email-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Пароль</label>
+                    <input type="password" id="login-password" required>
+                    <div class="error-message" id="login-password-error"></div>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Войти</button>
+            </form>
+            <div class="form-footer">
+                <p>Нет аккаунта? <a href="#" id="switch-to-register">Зарегистрироваться</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно регистрации -->
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-register">&times;</span>
+            <h2>Регистрация</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="register-name">Имя</label>
+                    <input type="text" id="register-name" required>
+                    <div class="error-message" id="register-name-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" required>
+                    <div class="error-message" id="register-email-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Пароль</label>
+                    <input type="password" id="register-password" required>
+                    <div class="error-message" id="register-password-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="register-confirm-password">Подтвердите пароль</label>
+                    <input type="password" id="register-confirm-password" required>
+                    <div class="error-message" id="register-confirm-password-error"></div>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="register-is-admin">
+                        <span style="margin-left: 8px;">Зарегистрироваться как администратор</span>
+                    </label>
+                    <small style="display: block; margin-top: 5px; color: #666;">Требуется специальный код доступа</small>
+                </div>
+                <div class="form-group" id="admin-code-group" style="display: none;">
+                    <label for="admin-code">Код администратора</label>
+                    <input type="password" id="admin-code">
+                    <div class="error-message" id="admin-code-error"></div>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Зарегистрироваться</button>
+            </form>
+            <div class="form-footer">
+                <p>Уже есть аккаунт? <a href="#" id="switch-to-login">Войти</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Гранд Отель</h3>
+                    <p>Роскошный пятизвездочный отель в центре города с безупречным сервисом и всеми современными удобствами для вашего комфортного отдыха.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Навигация</h3>
+                    <a href="index.html">Главная</a>
+                    <a href="nomer.html">Номера</a>
+                    <a href="sotrudniki.html">Сотрудники</a>
+                    <a href="bronirovanie.html">Бронирование</a>
+                </div>
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <p><i class="fas fa-phone-alt"></i> +7 (495) 123-45-67</p>
+                    <p><i class="fas fa-envelope"></i> info@grandhotel.ru</p>
+                    <p><i class="fas fa-map-marker-alt"></i> г. Москва, ул. Тверская, д. 10</p>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Гранд Отель. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Инициализация Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyDb3tDcbExrHo2hOtItg7qThWdHGOcTTaE",
+            authDomain: "hostel-96ba1.firebaseapp.com",
+            projectId: "hostel-96ba1",
+            storageBucket: "hostel-96ba1.firebasestorage.app",
+            messagingSenderId: "549821544834",
+            appId: "1:549821544834:web:6fb18de5baa0b89667779b",
+            databaseURL: "https://hostel-96ba1-default-rtdb.firebaseio.com/"
+        };
+        
+        // Инициализируем Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+        
+        // Текущий пользователь
+        let currentUser = null;
+        let isAdmin = false;
+        
+        // DOM элементы
+        const loginBtn = document.getElementById('login-btn');
+        const loginModal = document.getElementById('login-modal');
+        const registerModal = document.getElementById('register-modal');
+        const closeLogin = document.getElementById('close-login');
+        const closeRegister = document.getElementById('close-register');
+        const switchToRegister = document.getElementById('switch-to-register');
+        const switchToLogin = document.getElementById('switch-to-login');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const adminCheckbox = document.getElementById('register-is-admin');
+        const adminCodeGroup = document.getElementById('admin-code-group');
+        const userNav = document.getElementById('user-nav');
+        const bookNowBtn = document.getElementById('book-now');
+        
+        // Код доступа для администратора
+        const ADMIN_ACCESS_CODE = "admin123";
+        
+        // Открытие модального окна входа
+        loginBtn.addEventListener('click', () => {
+            loginModal.style.display = 'flex';
+        });
+        
+        // Открытие модального окна регистрации
+        switchToRegister.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginModal.style.display = 'none';
+            registerModal.style.display = 'flex';
+        });
+        
+        // Открытие модального окна входа
+        switchToLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            registerModal.style.display = 'none';
+            loginModal.style.display = 'flex';
+        });
+        
+        // Закрытие модальных окон
+        closeLogin.addEventListener('click', () => {
+            loginModal.style.display = 'none';
+        });
+        
+        closeRegister.addEventListener('click', () => {
+            registerModal.style.display = 'none';
+        });
+        
+        // Закрытие модальных окон при клике вне контента
+        window.addEventListener('click', (e) => {
+            if (e.target === loginModal) {
+                loginModal.style.display = 'none';
+            }
+            if (e.target === registerModal) {
+                registerModal.style.display = 'none';
+            }
+        });
+        
+        // Показать/скрыть поле для кода администратора
+        adminCheckbox.addEventListener('change', () => {
+            adminCodeGroup.style.display = adminCheckbox.checked ? 'block' : 'none';
+        });
+        
+        // Обработка формы входа
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Сброс ошибок
+            resetErrors('login');
+            
+            // Вход в Firebase
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // Успешный вход
+                    const user = userCredential.user;
+                    showMessage('success', 'Успешный вход!');
+                    loginModal.style.display = 'none';
+                    loginForm.reset();
+                    
+                    // Проверяем, является ли пользователь администратором
+                    checkIfUserIsAdmin(user.uid);
+                })
+                .catch((error) => {
+                    // Обработка ошибок
+                    const errorCode = error.code;
+                    const errorMessage = error.message;
+                    
+                    if (errorCode === 'auth/user-not-found') {
+                        showError('login-email-error', 'Пользователь с таким email не найден');
+                    } else if (errorCode === 'auth/wrong-password') {
+                        showError('login-password-error', 'Неверный пароль');
+                    } else {
+                        showError('login-email-error', errorMessage);
+                    }
+                });
+        });
+        
+        // Обработка формы регистрации
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            const isAdminChecked = document.getElementById('register-is-admin').checked;
+            const adminCode = document.getElementById('admin-code').value;
+            
+            // Сброс ошибок
+            resetErrors('register');
+            
+            // Валидация
+            let hasError = false;
+            
+            if (password !== confirmPassword) {
+                showError('register-confirm-password-error', 'Пароли не совпадают');
+                hasError = true;
+            }
+            
+            if (password.length < 6) {
+                showError('register-password-error', 'Пароль должен содержать минимум 6 символов');
+                hasError = true;
+            }
+            
+            if (isAdminChecked && adminCode !== ADMIN_ACCESS_CODE) {
+                showError('admin-code-error', 'Неверный код администратора');
+                hasError = true;
+            }
+            
+            if (hasError) return;
+            
+            // Регистрация в Firebase
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // Успешная регистрация
+                    const user = userCredential.user;
+                    
+                    // Сохраняем информацию о пользователе в базе данных
+                    const userData = {
+                        name: name,
+                        email: email,
+                        isAdmin: isAdminChecked,
+                        createdAt: firebase.database.ServerValue.TIMESTAMP
+                    };
+                    
+                    database.ref('users/' + user.uid).set(userData)
+                        .then(() => {
+                            showMessage('success', 'Регистрация успешна!');
+                            registerModal.style.display = 'none';
+                            registerForm.reset();
+                            adminCodeGroup.style.display = 'none';
+                            
+                            // Проверяем, является ли пользователь администратором
+                            checkIfUserIsAdmin(user.uid);
+                        })
+                        .catch((error) => {
+                            showMessage('error', 'Ошибка при сохранении данных пользователя');
+                            console.error(error);
+                        });
+                })
+                .catch((error) => {
+                    // Обработка ошибок
+                    const errorCode = error.code;
+                    const errorMessage = error.message;
+                    
+                    if (errorCode === 'auth/email-already-in-use') {
+                        showError('register-email-error', 'Email уже используется');
+                    } else if (errorCode === 'auth/invalid-email') {
+                        showError('register-email-error', 'Неверный формат email');
+                    } else if (errorCode === 'auth/weak-password') {
+                        showError('register-password-error', 'Пароль слишком слабый');
+                    } else {
+                        showError('register-email-error', errorMessage);
+                    }
+                });
+        });
+        
+        // Проверка, является ли пользователь администратором
+        function checkIfUserIsAdmin(userId) {
+            database.ref('users/' + userId).once('value')
+                .then((snapshot) => {
+                    const userData = snapshot.val();
+                    if (userData && userData.isAdmin) {
+                        isAdmin = true;
+                        updateUserNav(userData.name, true);
+                    } else {
+                        isAdmin = false;
+                        updateUserNav(userData ? userData.name : 'Пользователь', false);
+                    }
+                })
+                .catch((error) => {
+                    console.error('Ошибка при проверке прав администратора:', error);
+                    updateUserNav('Пользователь', false);
+                });
+        }
+        
+        // Обновление навигации для пользователя
+        function updateUserNav(userName, admin) {
+            const nav = document.querySelector('nav ul');
+            
+            if (userName) {
+                const firstLetter = userName.charAt(0).toUpperCase();
+                
+                userNav.innerHTML = `
+                    <div class="user-info">
+                        <div class="user-avatar">${firstLetter}</div>
+                        <div>
+                            <div style="font-weight: 600;">${userName}</div>
+                            ${admin ? '<div class="admin-badge">Администратор</div>' : ''}
+                        </div>
+                        <button id="logout-btn" class="btn btn-outline" style="margin-left: 10px; padding: 8px 16px;">Выйти</button>
+                    </div>
+                `;
+                
+                // Добавляем обработчик для кнопки выхода
+                document.getElementById('logout-btn').addEventListener('click', logoutUser);
+                
+                // Добавляем ссылку на панель администратора, если пользователь админ
+                if (admin) {
+                    // Проверяем, не добавлена ли уже ссылка
+                    if (!document.querySelector('nav ul li a[href="admin.html"]')) {
+                        const adminLink = document.createElement('li');
+                        adminLink.innerHTML = '<a href="admin.html">Панель администратора</a>';
+                        // Вставляем перед user-nav
+                        nav.insertBefore(adminLink, userNav);
+                    }
+                } else {
+                    // Удаляем ссылку на панель администратора, если она есть
+                    const adminLink = document.querySelector('nav ul li a[href="admin.html"]');
+                    if (adminLink && adminLink.parentNode) {
+                        adminLink.parentNode.remove();
+                    }
+                }
+            } else {
+                userNav.innerHTML = '<button id="login-btn" class="btn btn-outline">Войти</button>';
+                document.getElementById('login-btn').addEventListener('click', () => {
+                    loginModal.style.display = 'flex';
+                });
+                
+                // Удаляем ссылку на панель администратора, если пользователь вышел
+                const adminLink = document.querySelector('nav ul li a[href="admin.html"]');
+                if (adminLink && adminLink.parentNode) {
+                    adminLink.parentNode.remove();
+                }
+            }
+        }
+        
+        // Выход пользователя
+        function logoutUser() {
+            auth.signOut()
+                .then(() => {
+                    showMessage('info', 'Вы вышли из системы');
+                    currentUser = null;
+                    isAdmin = false;
+                    updateUserNav(null, false);
+                })
+                .catch((error) => {
+                    showMessage('error', 'Ошибка при выходе из системы');
+                    console.error(error);
+                });
+        }
+        
+        // Показать сообщение
+        function showMessage(type, text) {
+            // Создаем элемент для сообщения
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${type}`;
+            messageDiv.textContent = text;
+            
+            document.body.appendChild(messageDiv);
+            
+            // Удаляем сообщение через 3 секунды
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.remove();
+                }
+            }, 3000);
+        }
+        
+        // Показать ошибку в форме
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+        
+        // Сбросить ошибки формы
+        function resetErrors(formType) {
+            const errorElements = document.querySelectorAll(`#${formType}-form .error-message`);
+            errorElements.forEach(element => {
+                element.style.display = 'none';
+                element.textContent = '';
+            });
+        }
+        
+        // Слушатель изменения состояния аутентификации
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // Пользователь вошел в систему
+                currentUser = user;
+                // Проверяем, является ли пользователь администратором
+                checkIfUserIsAdmin(user.uid);
+            } else {
+                // Пользователь вышел из системы
+                currentUser = null;
+                isAdmin = false;
+                updateUserNav(null, false);
+            }
+        });
+        
+        // Кнопка "Забронировать сейчас"
+        bookNowBtn.addEventListener('click', () => {
+            if (currentUser) {
+                // Если пользователь авторизован, перенаправляем на страницу бронирования
+                window.location.href = 'bronirovanie.html';
+            } else {
+                // Если не авторизован, предлагаем войти
+                showMessage('info', 'Пожалуйста, войдите в систему для бронирования');
+                loginModal.style.display = 'flex';
+            }
+        });
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Подсветка активной ссылки в меню
+            const currentPage = window.location.pathname.split('/').pop();
+            const navLinks = document.querySelectorAll('nav a');
+            
+            navLinks.forEach(link => {
+                const linkPage = link.getAttribute('href');
+                if (currentPage === linkPage || (currentPage === '' && linkPage === 'index.html')) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+            
+            // Анимация при скролле
+            const observerOptions = {
+                threshold: 0.1
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = "1";
+                        entry.target.style.transform = "translateY(0)";
+                    }
+                });
+            }, observerOptions);
+            
+            // Наблюдаем за элементами для анимации
+            document.querySelectorAll('.feature, .hero h1, .hero p, .section-title').forEach(el => {
+                el.style.opacity = "0";
+                el.style.transform = "translateY(20px)";
+                el.style.transition = "opacity 0.5s ease, transform 0.5s ease";
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>
